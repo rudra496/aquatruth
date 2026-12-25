@@ -1,1 +1,3 @@
-# nothing to ignore: the site is five plain files
+# local scratch in this publish clone: never published
+.mimosa/
+live_index.html

@@ -4,171 +4,404 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AquaTruth: PFAS compliance and funding software for water systems</title>
-<meta name="description" content="AquaTruth builds software that turns a US water system's public monitoring record into a compliance file for the federal PFAS rule and a funding application pack for the federal money that pays for treatment.">
+<meta name="description" content="AquaTruth reads a US water system's public monitoring record and produces the compliance file for the federal PFAS rule and the application for the federal money that pays for treatment. Live demo on EPA data.">
 <link rel="canonical" href="https://rudrasarker.is-a.dev/aquatruth/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AquaTruth: PFAS compliance and funding software for water systems">
-<meta property="og:description" content="From a water system's public record to a compliance file and a funding application pack.">
+<meta property="og:description" content="Three documents from one data read: a monitoring credit file, a compliance and treatment plan, and a funding application pack.">
 <meta property="og:url" content="https://rudrasarker.is-a.dev/aquatruth/">
-<meta name="theme-color" content="#0b2a3b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 6 15 6 21a10 10 0 0 0 20 0C26 15 21 10 16 3z' fill='%230e7c86'/%3E%3Cpath d='M10.5 22.5l3.5 3.5 7.5-8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://rudrasarker.is-a.dev/aquatruth/assets/river.jpg">
+<meta name="theme-color" content="#04121f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 6 15 6 21a10 10 0 0 0 20 0C26 15 21 10 16 3z' fill='%232cc4be'/%3E%3Cpath d='M10.5 22.5l3.5 3.5 7.5-8' fill='none' stroke='%2304121f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<script type="application/json" id="facts">{"epa":{"final_rule_date":"10 April 2024","initial_monitoring_by":2027,"solutions_by":2029,"proposal_2026":"18 May 2026: EPA proposed letting systems request two more years, to 2031","compliance_definition":"Compliance with MCLs is determined by running annual averages at the sampling point.","quote_notification":"Beginning in five years (2029), public water systems that have PFAS in drinking water which violates one or more of these MCLs must take action to reduce levels of these PFAS in their drinking water and must provide notification to the public of the violation.","quote_credit":"The PFAS drinking water rule also allows water systems to utilize previously collected monitoring data to satisfy the initial monitoring requirements.","quote_iija":"The Infrastructure Investment and Jobs Act provides $9 billion specifically to invest in communities with drinking water impacted by PFAS and other emerging contaminants","iija_dwsrf":"$4 billion","iija_ecsdc":"$5 billion"},"pipeline":{"n_rows":1991977,"n_pws":10313,"n_flagged":1711,"flag_rate":0.16590710753418017,"n_pws_geolocated":10264,"n_not_mapped":49,"n_test":3327,"held_out_states":13,"n_features":16,"auc":0.6901064290441266,"brier":0.12991775283337462,"precision_at_10":0.4,"precision_at_25":0.48,"precision_at_50":0.42,"precision_at_100":0.43,"lift_at_50":2.666679389312977,"lat_plus_lon_importance":0.6807,"run_utc":"2026-12-25T10:03:44Z"},"importance":[["Location (latitude and longitude)",68.1],["Number of sample rows",13.4],["Spread of the postcodes served",4.2],["Number of postcodes served",1.6],["State",4.2],["Chloramine disinfectant reported",2.2]],"financial":{"years":[2027,2028,2029,2030,2031],"scenarios":{"base":{"revenue":[90000,421200,1294200,3040200,5509200],"cost":[164800.0,434544.0,1059304.0,2268824.0,3965104.0],"net":[-74800.0,-13344.0,234896.0,771376.0,1544096.0],"breakeven":[175000.0,436363.63636363635,1027272.7272727273,2163636.3636363638,3754545.4545454546]},"delayed":{"revenue":[36000,188400,643800,1642800,3076800],"cost":[158320.0,406608.0,981256.0,2101136.0,3673216.0],"net":[-122320.0,-218208.0,-337456.0,-458336.0,-596416.0],"breakeven":[175000.0,436363.63636363635,1027272.7272727273,2163636.3636363638,3754545.4545454546]}},"first_profitable":2029}}</script>
 </head>
 <body>
-<header class="site-head">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="AquaTruth, back to top">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 10 6 15 6 21a10 10 0 0 0 20 0C26 15 21 10 16 3z" fill="currentColor"/><path d="M10.5 22.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 10 6 15 6 21a10 10 0 0 0 20 0C26 15 21 10 16 3z" fill="currentColor"/><path d="M10.5 22.5l3.5 3.5 7.5-8" fill="none" stroke="#04121f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>AquaTruth</span>
   </a>
   <nav aria-label="Sections">
-    <a href="#what">What we build</a>
-    <a href="#evidence">The evidence</a>
+    <a href="#problem">The problem</a>
+    <a href="#product">The product</a>
+    <a href="#video">Film</a>
+    <a href="#demo">Live demo</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#financials">Financials</a>
     <a href="#team">Team</a>
-    <a class="nav-cta" href="#contact">Talk to us</a>
+    <a class="nav-cta" href="demo.html">Open the demo</a>
   </nav>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
 </header>
 
-<main id="top">
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">US water systems have until 2029 to reduce PFAS where it exceeds the new federal limits.</p>
-      <h1>From a public monitoring record to a compliance file and a funding application.</h1>
-      <p class="lede">AquaTruth is building software that reads a water system's public record and produces two things the system needs next: what the federal PFAS rule requires of it, and the application for the federal money that pays for treatment.</p>
-      <div class="hero-actions">
-        <a class="button" href="#what">See what we build</a>
-        <a class="button button-ghost" href="#contact">Work with us</a>
-      </div>
-      <p class="hero-note">Pre-revenue. The data pipeline and screening model are built and tested; the documents below are in development. First customer interviews are planned for January 2027.</p>
-    </div>
-    <aside class="hero-card" aria-label="The rule in numbers, from the US Environmental Protection Agency">
-      <h2 class="card-title">The rule in numbers</h2>
-      <dl class="figures">
-        <div><dt>Water systems that must monitor</dt><dd>66,000</dd></div>
-        <div><dt>Systems that may have to act</dt><dd>4,100 to 6,700</dd></div>
-        <div><dt>National cost each year</dt><dd>$1.548 billion</dd></div>
-        <div><dt>Federal funds for PFAS-affected water</dt><dd>$9 billion</dd></div>
-      </dl>
-      <p class="source">Limits of 4.0 parts per trillion for PFOA and PFOS, set on 10 April 2024. Initial monitoring by 2027, solutions by 2029. Source: US Environmental Protection Agency.</p>
-    </aside>
-  </section>
+<main id="main">
 
-  <section id="what" class="section">
+<section class="hero" id="top">
+  <div class="hero-canvas" id="heroCanvas" aria-hidden="true"></div>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">US water systems have until 2029 to reduce PFAS where it exceeds the federal limits</p>
+      <h1 class="reveal" style="--d:0.1s">From a public monitoring record to a <em>compliance file</em> and a <em>funding application</em>.</h1>
+      <p class="lead reveal" style="--d:0.2s">AquaTruth is software that reads a water system's public record once and produces what the federal PFAS rule requires of it, and the application for the federal money that pays for treatment.</p>
+      <div class="hero-actions reveal" style="--d:0.3s">
+        <a class="button" href="demo.html">Try the live demo</a>
+        <a class="button button-ghost" href="#evidence">See the evidence</a>
+        <a class="button button-ghost" href="#video">Watch the film</a>
+      </div>
+      <p class="hero-note reveal" style="--d:0.4s">Pre-revenue. The data pipeline and the screening model are built and tested on national data; the three documents are in development, with the first release targeted for January 2027.</p>
+    </div>
+    <div class="stat-strip reveal" style="--d:0.5s" aria-label="The rule in numbers, from the US Environmental Protection Agency">
+      <div class="stat"><b class="num" data-count="66000">0</b><span>water systems must monitor under the rule</span></div>
+      <div class="stat"><b class="num"><span data-count="4100">0</span> to <span data-count="6700">0</span></b><span>may have to act, serving 83 to 105 million people</span></div>
+      <div class="stat"><b>$1.548 billion</b><span>national cost each year, $1,506 million of it treatment</span></div>
+      <div class="stat"><b>$ 9 billion</b><span>in federal funds attached to the problem</span></div>
+    </div>
+  </div>
+  <div class="hero-legend" aria-hidden="true">
+    <span><i style="background:#2cc4be"></i>No sample above 4.0 ng/L on record</span>
+    <span><i style="background:#ff6f5e"></i>At least one sample above 4.0 ng/L</span>
+    <span>Height is the screening score. Every dot is one of <b class="num">10,264</b> water systems in EPA's public data.</span>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"></div>
+</section>
+
+<section id="video" class="section section-dark">
+  <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">What we build</p>
-      <h2>Three documents from one data read</h2>
-      <p>A system that finds PFAS above the limit has three jobs: work out what the rule requires, choose a treatment path, and assemble a funding application. AquaTruth is built to do the paperwork for all three.</p>
+      <p class="eyebrow reveal">The film</p>
+      <h2 class="reveal">AquaTruth in under three minutes</h2>
+      <p class="reveal">The problem, the product, the evidence and the plan, told with the numbers behind them.</p>
+    </div>
+    <div class="video-shell reveal"><video controls playsinline preload="metadata" poster="video/poster.jpg">
+      <source src="video/aquatruth.mp4" type="video/mp4">
+      <track kind="captions" src="video/aquatruth.vtt" srclang="en" label="English" default>
+      Your browser does not support embedded video. <a href="video/aquatruth.mp4">Download the film</a>.
+    </video></div>
+  </div>
+</section>
+
+<section id="problem" class="section section-dark">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow reveal">The problem</p>
+        <h2 class="reveal">A utility that finds PFAS has three jobs, and one date to meet.</h2>
+        <p class="lead reveal">Since April 2024 US drinking water has had its first federal limits on PFAS: 4.0 parts per trillion for PFOA and for PFOS. A system that finds PFAS above the limit must show what its monitoring proves, choose a treatment, and apply for the money that pays for it.</p>
+        <ol class="jobs reveal">
+          <li><b>Prove what the monitoring shows</b>Initial monitoring must be finished by 2027. The rule lets a system use data it already collected, if it can find and organise that data.</li>
+          <li><b>Work out what the rule requires</b>Compliance is judged on running annual averages at each sampling point. A system that exceeds a limit must reduce PFAS and notify the public.</li>
+          <li><b>Apply for the money</b>Nine billion dollars sit behind the rule in two federal programmes. The application is paperwork most small utilities rarely see.</li>
+        </ol>
+        <p class="reveal" style="margin-top:26px">Today the work goes by hand through engineering consultants, and it usually waits for a paid study to begin.</p>
+      </div>
+      <div class="reveal" style="--d:0.15s">
+        <figure class="photo">
+          <img src="assets/lab.jpg" alt="A chemist at a US EPA laboratory testing water samples with racks of glass separating funnels" width="2400" height="1625" loading="lazy">
+          <figcaption>Testing water samples at a US EPA laboratory. Photo: US National Archives, EPA Documerica, public domain.</figcaption>
+        </figure>
+        <ol class="timeline" aria-label="Dates of the federal rule">
+          <li><time>2024</time><p>Final rule signed on 10 April 2024. Limits of 4.0 parts per trillion for PFOA and PFOS.</p></li>
+          <li><time>2027</time><p>Initial monitoring complete for every regulated system.</p></li>
+          <li><time>2029</time><p>Solutions running where monitoring shows an exceedance.</p></li>
+          <li class="branch"><time>2031?</time><p>18 May 2026: EPA proposed letting systems request two more years, to 2031. The plan on this page is modelled for both dates.</p></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="product" class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow reveal">The product</p>
+      <h2 class="reveal">Three documents from one data read</h2>
+      <p class="reveal">The system's public monitoring record goes in once. Out come the three things it needs next, in the order the rule asks for them.</p>
+    </div>
+    <div class="flow reveal" aria-label="One data read feeds three documents">
+      <div class="flow-box"><b>Public monitoring record</b><small>EPA occurrence data, postcodes, system facts</small></div>
+      <svg class="flow-arrow" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12 H54"/><polygon points="52,4 64,12 52,20"/></svg>
+      <div class="flow-box flow-core"><b>AquaTruth</b><small>Reads the record, applies the rule, drafts the paperwork</small></div>
+      <svg class="flow-arrow" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12 H54"/><polygon points="52,4 64,12 52,20"/></svg>
+      <div class="flow-box"><b>Documents ready to check</b><small>Made for the system, its consultants and its state</small></div>
     </div>
     <div class="cards">
-      <article class="card">
+      <article class="card reveal">
         <p class="card-number">01</p>
         <h3>Monitoring credit file</h3>
-        <p>The system's UCMR5 record assembled into the form the rule accepts for initial monitoring. The rule allows previously collected data to be used, which saves work only for systems that can find and organise it.</p>
-        <p class="status"><span class="tag tag-build">In development</span> First release planned for January 2027</p>
+        <p>The system's occurrence record assembled in the form the rule accepts for initial monitoring. The rule allows previously collected data to be used, which saves work only for systems that can find and organise it.</p>
+        <p class="status"><span class="tag tag-build">In development</span> First release targeted for January 2027</p>
       </article>
-      <article class="card">
+      <article class="card reveal" style="--d:0.1s">
         <p class="card-number">02</p>
         <h3>Compliance and treatment plan</h3>
-        <p>What the rule requires, when, and the treatment options and their reporting duties, with the system's own results attached.</p>
+        <p>What the rule requires and when, judged on running annual averages, with the treatment options and their reporting duties and the system's own results attached.</p>
         <p class="status"><span class="tag tag-build">In development</span></p>
       </article>
-      <article class="card">
+      <article class="card reveal" style="--d:0.2s">
         <p class="card-number">03</p>
         <h3>Funding application pack</h3>
         <p>The need documentation for the Drinking Water State Revolving Fund and the Emerging Contaminants in Small or Disadvantaged Communities grant, drafted from the same file.</p>
         <p class="status"><span class="tag tag-build">In development</span></p>
       </article>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="who" class="section section-tint">
+<section id="demo" class="section section-dark">
+  <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Who it is for</p>
-      <h2>Built for the systems that have to act, and the people who help them</h2>
+      <p class="eyebrow reveal">Live demo</p>
+      <h2 class="reveal">Look up a real water system</h2>
+      <p class="reveal">The demo runs on EPA's public data for 10,313 water systems. Type a postcode or part of a system name to see its record, its PFOA and PFOS results, and where the screening model ranks it.</p>
+    </div>
+    <div class="demo-panel">
+      <div class="glass reveal">
+        <form class="demo-form" id="zipForm">
+          <div class="field"><label for="zipInput">Postcode or system name</label><input class="input" id="zipInput" name="q" inputmode="text" autocomplete="postal-code" placeholder="For example 77002 or "Water"" maxlength="60"></div>
+          <button class="button button-amber button-sm" type="submit" style="align-self:end">Search</button>
+        </form>
+        <p class="note" style="margin:14px 0 0">Try: <button type="button" class="chip" data-zip="77002">Houston 77002</button><button type="button" class="chip" data-zip="60601">Chicago 60601</button><button type="button" class="chip" data-zip="33101">Miami 33101</button><button type="button" class="chip" data-zip="92101">San Diego 92101</button></p>
+        <ul class="results" id="zipOut" aria-live="polite"><li class="empty">Results appear here.</li></ul>
+      </div>
+      <div class="glass reveal" style="--d:0.15s;display:grid;gap:14px;align-content:start">
+        <h3 style="font-size:26px">What you can do in the full demo</h3>
+        <p style="margin:0">Turn a three-dimensional map of 10,264 systems, the flagged ones in coral.</p>
+        <p style="margin:0">Read the monitoring record of any system: dates, sample points, PFOA and PFOS results.</p>
+        <p style="margin:0">Step through the three documents the software produces from that one record.</p>
+        <a class="button" href="demo.html">Open the full demo</a>
+        <p class="note">The record and the score are real. Documents two and three show planned contents and are marked as in development.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="evidence" class="section section-dark section-deep">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow reveal">The evidence</p>
+      <h2 class="reveal">Tested on national data, with the limits stated</h2>
+      <p class="reveal">The screening model ranks systems by how likely they are to have had a sample above 4.0 ng/L. It helps a consultancy or a state programme decide whom to call first. It does not decide compliance.</p>
+    </div>
+    <div class="metrics">
+      <div class="metric reveal"><b class="num" data-count="1991977">0</b><span>sample results read from EPA's occurrence data</span></div>
+      <div class="metric reveal" style="--d:0.08s"><b class="num" data-count="10313">0</b><span>water systems covered, 10,264 placed on the map</span></div>
+      <div class="metric reveal" style="--d:0.16s"><b class="num"><span data-count="1711">0</span></b><span>with a sample above 4.0 ng/L, 16.59% of all systems</span></div>
+      <div class="metric reveal" style="--d:0.24s"><b class="num">0.690</b><span>ranking quality on 13 whole states the model never saw</span></div>
+    </div>
+    <div class="split" style="align-items:start">
+      <div class="panel reveal">
+        <h3>Whom to call first</h3>
+        <p>Of the 3,327 held-out systems, the model's 50 highest-ranked held 42% flagged systems. Across all held-out systems the share was 15.75%. That is 2.67 times better than picking at random.</p>
+        <div class="bars">
+          <div class="bar-row"><span>Top 50 ranked</span><div class="bar-track"><div class="bar amber" style="--w:42%"></div></div><span class="bar-value">42%</span></div>
+          <div class="bar-row"><span>All held-out systems</span><div class="bar-track"><div class="bar" style="--w:15.75%"></div></div><span class="bar-value">15.75%</span></div>
+        </div>
+        <p class="note" style="margin-top:16px">Pipeline run of 2026-12-25T10:03:44Z. Settings were chosen inside the training states only, then measured once on the held-out states.</p>
+      </div>
+      <div class="reveal" style="--d:0.15s;display:grid;gap:22px">
+        <div class="panel">
+          <h3>What drives the ranking</h3>
+          <p class="note">Share of the model's split-based importance, grouped.</p>
+          <div class="imp" id="importance"></div>
+        </div>
+        <div class="panel">
+          <h3>What the model does not do</h3>
+          <ul class="limits">
+            <li>It does not decide compliance. EPA determines compliance from running annual averages at the sampling point; one result above the limit is not a violation.</li>
+            <li>Location carries 68% of its split-based importance. By the stricter permutation test the number of sample rows is the largest single input. It is close to a map plus system size.</li>
+            <li>Ranking quality on unseen states is uncertain: two other model types on the same inputs scored 0.62 and 0.78 on the same held-out states.</li>
+            <li>It is only as good as the public record. 49 of the 10,313 systems could not be placed on the map.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="market" class="section section-tint">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow reveal">Who pays and how much</p>
+      <h2 class="reveal">Built for the systems that have to act, and the people who help them</h2>
     </div>
     <div class="who">
-      <div class="who-item"><h3>Water systems</h3><p>The 4,100 to 6,700 systems EPA expects may have to act serve 83 to 105 million people between them. Most are medium and large utilities with a deadline.</p></div>
-      <div class="who-item"><h3>Engineering consultancies</h3><p>One licence covers every client system, so a consultancy can prepare the same compliance files and funding packs for many clients.</p></div>
-      <div class="who-item"><h3>State drinking-water programmes</h3><p>A state-wide view of where the need is, to decide where outreach and technical assistance go first.</p></div>
+      <article class="reveal"><h3>Water systems</h3><p>The 4,100 to 6,700 systems EPA expects may have to act serve 83 to 105 million people between them. Most are medium and large utilities with a date to meet and no spare engineering hours.</p></article>
+      <article class="reveal" style="--d:0.1s"><h3>Engineering consultancies</h3><p>One licence covers every client system, so a consultancy prepares the same compliance files and funding packs for many clients instead of starting each from a study.</p></article>
+      <article class="reveal" style="--d:0.2s"><h3>State drinking-water programmes</h3><p>A state-wide view of where the need is, to decide where outreach and technical assistance go first.</p></article>
     </div>
-  </section>
+    <div class="price-grid">
+      <div class="price reveal"><h3>System that must act</h3><b>$9,000</b><small>year one</small><p>$4,200 a year after. Five-year value $25,800 at list price.</p></div>
+      <div class="price reveal" style="--d:0.08s"><h3>Consultancy licence</h3><b>$18,000</b><small>a year</small><p>All of the consultancy's client systems under one licence.</p></div>
+      <div class="price reveal" style="--d:0.16s"><h3>State programme</h3><b>$45,000</b><small>a year</small><p>A state-wide dashboard and ranking of every public system.</p></div>
+      <div class="price reveal" style="--d:0.24s"><h3>Systems that only monitor</h3><b>Free</b><small>no revenue</small><p>The majority of systems incur monitoring costs only. They are served without charge.</p></div>
+    </div>
+    <p class="note reveal" style="margin-top:22px">Prices are planned, not tested. The first product's market, acting systems only, is worth $21.16M to $34.57M a year, $105.78M to $172.86M over the five compliance years. Consultancies and state programmes are extra customers and are not counted in that figure.</p>
+  </div>
+</section>
 
-  <section id="evidence" class="section">
-    <div class="section-head">
-      <p class="eyebrow">The evidence</p>
-      <h2>Tested on national data, with its limits stated</h2>
-      <p>The screening model ranks systems by how likely they are to have had a sample above 4.0 ng/L. It helps a consultancy or a state programme decide whom to call first. It does not decide compliance.</p>
+<section id="financials" class="section section-dark">
+  <div class="wrap">
+    <div class="section-head" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px">
+      <div style="max-width:640px">
+        <p class="eyebrow reveal">Financials</p>
+        <h2 class="reveal">A five-year plan that crosses break-even in 2029</h2>
+        <p class="reveal">Revenue against total cost and the break-even line. Switch to the delayed case to see the plan if compliance moves to 2031.</p>
+      </div>
+      <div class="toggle reveal" role="group" aria-label="Scenario">
+        <button type="button" data-scenario="base" aria-pressed="true">As scheduled</button>
+        <button type="button" data-scenario="delayed" aria-pressed="false">Delayed to 2031</button>
+      </div>
     </div>
-    <div class="evidence">
+    <div class="panel reveal">
+      <svg class="chart" id="finChart" viewBox="0 0 760 360" role="img" aria-label="Revenue, total cost and break-even revenue by year"></svg>
+    </div>
+    <div class="facts">
+      <div class="fact reveal"><b data-base="$5.51M" data-delayed="$3.08M">$5.51M</b><span>revenue in 2031. Planned case: 656 acting systems, 50 consultancies and 6 state programmes, 9.8% to 16.0% of EPA's acting-system estimate.</span></div>
+      <div class="fact reveal" style="--d:0.08s"><b data-base="$1.03M" data-delayed="$1.03M">$1.03M</b><span>break-even revenue in 2029. In year one it is $175,000, equal to 20 systems at the year-one price.</span></div>
+      <div class="fact reveal" style="--d:0.16s"><b data-base="$161,856" data-delayed="−$1.48M">$161,856</b><span>lowest cash balance on a $250,000 round. Runway on the year-one burn: 40.1 months.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="competition" class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow reveal">Competition</p>
+      <h2 class="reveal">Eight organisations checked on their own websites</h2>
+      <p class="reveal">A consultancy, an agency or 120Water could assemble the same public data. The claim here is narrower: focus and speed on one workflow, the funding application pack, at a price a mid-sized system or its consultancy can pay without a study.</p>
+    </div>
+    <div class="table-wrap reveal">
       <table class="data">
-        <caption class="visually-hidden">Measured results of the screening model on EPA UCMR5 data</caption>
+        <thead><tr><th scope="col">Who</th><th scope="col">What their site says</th><th scope="col">Relation to AquaTruth</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Sample results read from EPA's UCMR5 occurrence data</th><td>1,991,977</td></tr>
-          <tr><th scope="row">Water systems covered</th><td>10,313</td></tr>
-          <tr><th scope="row">Test method</th><td>13 whole states held out (3,319 systems the model never saw)</td></tr>
-          <tr><th scope="row">Ranking quality (AUC) on the held-out states</th><td>0.711</td></tr>
+          <tr><td>120Water</td><td><q>the data management platform that brings state agencies and utilities together for water quality and asset compliance</q></td><td>The closest competitor. Already sells compliance data management, and names the lead rule.</td></tr>
+          <tr><td>Waterly</td><td><q>digital clipboard and regulatory reporting product for water and wastewater systems</q></td><td>Serves operators' daily records; not a funding or planning product.</td></tr>
+          <tr><td>BlueConduit</td><td><q>predictive modeling to classify unknown service line materials</q></td><td>Sells prediction to utilities for lead lines; does not address PFAS on its home page.</td></tr>
+          <tr><td>CDM Smith</td><td><q>PFAS treatment and remediation</q></td><td>The consultancy route: this work done by hand, for a fee.</td></tr>
+          <tr><td>HDR, AECOM, Arcadis, Black &amp; Veatch</td><td>Large engineering firms with water practices</td><td>Same route.</td></tr>
         </tbody>
       </table>
-      <figure class="chart">
-        <figcaption>Share of systems flagged in at least one sample, among the 50 highest-scored held-out systems against all held-out systems</figcaption>
-        <div class="bar-row"><span class="bar-label">Top 50 ranked</span><div class="bar-track"><div class="bar bar-top" style="width:48%"></div></div><span class="bar-value">48%</span></div>
-        <div class="bar-row"><span class="bar-label">All systems</span><div class="bar-track"><div class="bar bar-base" style="width:15.73%"></div></div><span class="bar-value">15.73%</span></div>
-        <p class="chart-note">3.05 times better than picking at random. Pipeline run of 4 December 2026.</p>
+    </div>
+    <p class="note reveal" style="margin-top:18px">Barriers to entry are weak today. What can be built: rule templates kept current as rules change, a record of each state's funding requirements, and integration with the formats consultancies already use. No patent is filed or claimed.</p>
+  </div>
+</section>
+
+<section id="roadmap" class="section section-tint">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow reveal">The next two years</p>
+      <h2 class="reveal">From first interviews to paying systems</h2>
+    </div>
+    <ol class="road">
+      <li class="reveal"><time>January 2027</time><p>Twenty customer-discovery interviews logged with utilities, consultancies and state programmes. First release of the monitoring credit file.</p></li>
+      <li class="reveal next" style="--d:0.08s"><time>March 2027</time><p>Company formed; equity structure recorded.</p></li>
+      <li class="reveal next" style="--d:0.16s"><time>June 2027</time><p>Two paid pilots running.</p></li>
+      <li class="reveal next" style="--d:0.24s"><time>December 2027</time><p>6 acting systems and 2 consultancies paying; $90,000 revenue.</p></li>
+      <li class="reveal next" style="--d:0.32s"><time>December 2028</time><p>36 acting systems and 7 consultancies paying; $421,200 revenue.</p></li>
+    </ol>
+    <div class="split" style="margin-top:56px;align-items:center">
+      <div class="reveal">
+        <p class="eyebrow">The ask</p>
+        <h2 style="font-size:clamp(26px,3vw,36px)">Seeking $250,000 pre-seed</h2>
+        <ul class="limits" style="--line:var(--line)">
+          <li style="color:var(--ink-soft)">Engineering and data, 40%: $100,000</li>
+          <li style="color:var(--ink-soft)">Customer discovery and US market entry, 20%: $50,000</li>
+          <li style="color:var(--ink-soft)">Entity, contracts and regulatory review, 10%: $25,000</li>
+          <li style="color:var(--ink-soft)">Hosting and demonstration environment, 10%: $25,000</li>
+          <li style="color:var(--ink-soft)">Pilot support with utilities and consultancies, 20%: $50,000</li>
+        </ul>
+      </div>
+      <figure class="photo reveal" style="--d:0.15s">
+        <img src="assets/plant2.jpg" alt="The intake structure of a water treatment plant standing in a lake, surrounded by trees" width="1920" height="1080" loading="lazy">
+        <figcaption>Intake of a water treatment plant on Lake Austin, Texas. Photo: Larry D. Moore, CC BY 4.0, via Wikimedia Commons.</figcaption>
       </figure>
     </div>
-    <div class="limits">
-      <h3>What the model does not do</h3>
-      <ul>
-        <li>It does not decide compliance. EPA determines compliance from running annual averages at the sampling point; one result above the limit is not a violation.</li>
-        <li>Location carries 69% of its importance. It is close to a map plus system size, and we describe it that way.</li>
-        <li>It is only as good as the public record. 322 of the 10,313 systems could not be placed on the map.</li>
-      </ul>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <section id="how" class="section section-tint">
+<section id="team" class="section">
+  <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">How it will work</p>
-      <h2>Three steps, no engineering study to start</h2>
+      <p class="eyebrow reveal">Team</p>
+      <h2 class="reveal">Three student founders in two countries</h2>
+      <p class="reveal">The chief executive built the pipeline and the model. The chief financial officer is a graduate student in the United States, within reach of the utilities, consultancies and programmes the product serves.</p>
     </div>
-    <ol class="steps">
-      <li><h3>Read the public record</h3><p>The system's monitoring results are collected from public data, with nothing typed by hand.</p></li>
-      <li><h3>Apply the rule</h3><p>What the system must do, by when, with its own results attached and the funding programmes that fit.</p></li>
-      <li><h3>Hand over the documents</h3><p>A compliance file and a funding application pack, ready for the system and its advisers to check and submit.</p></li>
-    </ol>
-  </section>
+    <div class="people"><article class="person reveal"><div class="person-head"><p class="avatar" aria-hidden="true">RS</p><div><h3>Rudra Sarker</h3><p class="role">Chief executive officer</p></div></div><p class="bio">BSc in Industrial and Production Engineering, Shahjalal University of Science and Technology, Sylhet.</p><p class="bio">Built the data pipeline and the screening model.</p></article>
+<article class="person reveal"><div class="person-head"><p class="avatar" aria-hidden="true">MAC</p><div><h3>Mahbub Ahmed Chowdhury</h3><p class="role">Chief financial officer</p></div></div><p class="bio">MSc student at Case Western Reserve University, Cleveland, Ohio (Weatherhead School of Management).</p><p class="bio">Member of Team SignTalk, awarded pre-seed funding by the SUST Innovation Hub.</p></article>
+<article class="person reveal"><div class="person-head"><p class="avatar" aria-hidden="true">PS</p><div><h3>Priom Sarkar</h3><p class="role">Chief technology officer</p></div></div><p class="bio">Naval Architecture and Marine Engineering, Bangladesh University of Engineering and Technology (BUET).</p><p class="bio">Co-first author with Rudra Sarker of a research poster submitted to BUET in October 2026.</p></article>
+    </div>
+    <div class="advisers"><article class="adviser"><h3>Nancy L. Glenn Griesinger, Ph.D.</h3><p class="role">Adviser</p><p>Adviser to the team.</p></article>
+<article class="adviser"><h3>Farzana Hussain, Ph.D.</h3><p class="role">Adviser</p><p>Professor and Chair of Mathematics, Huston-Tillotson University, Austin, Texas. A SUST alumna (BSc and MSc in Mathematics) with 27 years of academic experience.</p></article>
+<article class="adviser"><h3>Dr Abul Mukid Mohammad Mukaddes</h3><p class="role">Academic adviser</p><p>Professor, Department of Industrial and Production Engineering, Shahjalal University of Science and Technology.</p></article>
+    </div>
+  </div>
+</section>
 
-  <section id="team" class="section">
-    <div class="section-head">
-      <p class="eyebrow">Team</p>
-      <h2>Student founders and advisers in two countries</h2>
+<section id="contact" class="section section-dark contact">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow reveal">Talk to us</p>
+        <h2 class="reveal">If you prepare PFAS compliance files or funding applications, we would like to hear how you do it.</h2>
+        <p class="lead reveal">Customer interviews run through January 2027. Three questions: who prepares the compliance file today, how long does it take, and what does a funding application cost?</p>
+        <div class="hero-actions reveal">
+          <a class="button" href="mailto:rudrasarker130@gmail.com?subject=AquaTruth">Email the team</a>
+          <a class="button button-ghost" href="https://www.linkedin.com/in/rudrasarker" rel="noopener">Rudra Sarker on LinkedIn</a>
+        </div>
+      </div>
+      <div class="reveal" style="--d:0.15s">
+        <figure class="photo tall">
+          <img src="assets/tap.jpg" alt="A hand holding a glass bottle under a running kitchen tap" width="1920" height="2860" loading="lazy">
+          <figcaption>Filling a bottle at a kitchen tap. Photo: Femivaco, Wikimedia Commons, CC BY 4.0.</figcaption>
+        </figure>
+      </div>
     </div>
-    <div class="people">
-      <article class="person"><p class="avatar" aria-hidden="true">RS</p><h3>Rudra Sarker</h3><p class="role">Co-founder and chief executive</p><p>BSc in Industrial and Production Engineering, Shahjalal University of Science and Technology. Built the data pipeline and the screening model. Bronze Prize at the Seoul International Invention Fair 2026 as project lead of AquaTrap-AI.</p></article>
-      <article class="person"><p class="avatar" aria-hidden="true">MAC</p><h3>Mahbub Ahmed Chowdhury</h3><p class="role">Co-founder</p><p>Member of Team SignTalk, awarded pre-seed funding by the SUST Innovation Hub.</p></article>
-      <article class="person"><p class="avatar" aria-hidden="true">PS</p><h3>Priom Sarkar</h3><p class="role">Co-founder</p><p>Naval Architecture and Marine Engineering, Bangladesh University of Engineering and Technology.</p></article>
-    </div>
-    <div class="people people-advisors">
-      <article class="person"><h3>Dr Farzana Hussain</h3><p class="role">Advisor</p><p>Professor and Chair of Mathematics, Huston-Tillotson University, Austin, Texas. A SUST alumna with 27 years of academic experience.</p></article>
-      <article class="person"><h3>Dr Abul Mukid Mohammad Mukaddes</h3><p class="role">Advisor</p><p>Professor, Department of Industrial and Production Engineering, Shahjalal University of Science and Technology.</p></article>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <section id="contact" class="section section-contact">
-    <div class="section-head">
-      <p class="eyebrow">Talk to us</p>
-      <h2>If you prepare PFAS compliance files or funding applications, we would like to hear how you do it.</h2>
-      <p>We are speaking with utilities, consultancies and state programmes through January 2027. Three questions: who prepares the compliance file today, how long does it take, and what does a funding application cost?</p>
-    </div>
-    <div class="hero-actions">
-      <a class="button" href="mailto:rudrasarker130@gmail.com?subject=AquaTruth">Email the team</a>
-      <a class="button button-ghost" href="https://www.linkedin.com/in/rudrasarker" rel="noopener">Rudra Sarker on LinkedIn</a>
-    </div>
-  </section>
 </main>
 
-<footer class="site-foot">
-  <p><strong>AquaTruth</strong> · Sylhet, Bangladesh · <a href="mailto:rudrasarker130@gmail.com">rudrasarker130@gmail.com</a></p>
-  <p class="fine">Figures for the rule are published by the US Environmental Protection Agency (final PFAS drinking-water rule, 2024, and its fact sheets). Model figures come from our own pipeline run on EPA's UCMR5 occurrence data. AquaTruth is pre-revenue; nothing on this page is a compliance determination for any water system.</p>
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <h2>AquaTruth</h2>
+      <p>Sylhet, Bangladesh and Cleveland, Ohio. <a href="mailto:rudrasarker130@gmail.com">rudrasarker130@gmail.com</a></p>
+      <p>Figures for the rule are published by the US Environmental Protection Agency. Model figures come from our own pipeline run of 2026-12-25T10:03:44Z on EPA's UCMR 5 occurrence data; the script and the run record are kept and can be shared. AquaTruth is pre-revenue. Nothing on this page is a compliance determination for any water system.</p>
+      <h2 style="margin-top:22px">Photo credits</h2>
+      <ul><li>Water treatment intake on Lake Austin, Texas. Larry D. Moore, CC BY 4.0, via Wikimedia Commons (<a href="https://commons.wikimedia.org/wiki/File:Ullrich_Water_Treatment_Plant_Intake_Lake_Austin_2020.jpg" rel="noopener">source</a>).</li>
+<li>Chemist testing water samples at a US EPA laboratory. William C. Shrout, Public domain, via Wikimedia Commons (<a href="https://commons.wikimedia.org/wiki/File:EPA_GULF_BREEZE_LABORATORY,_CHEMISTRY_LAB._THE_CHEMIST_IS_TESTING_WATER_SAMPLES_FOR_PESTICIDES_-_NARA_-_546277.jpg" rel="noopener">source</a>).</li>
+<li>W. Kerr Scott Reservoir and Dam, North Carolina. Smith, Public domain, via Wikimedia Commons (<a href="https://commons.wikimedia.org/wiki/File:W_Kerr_Scott_Reservoir_and_Dam_aerial_photo.jpg" rel="noopener">source</a>).</li>
+<li>Filling a bottle at a kitchen tap. Femivaco, CC BY 4.0, via Wikimedia Commons (<a href="https://commons.wikimedia.org/wiki/File:Woman_filling_a_glass_water_bottle_at_a_kitchen_sink.jpg" rel="noopener">source</a>).</li></ul>
+    </div>
+    <div>
+      <h2>Sources</h2>
+      <ul><li><a href="https://www.epa.gov/system/files/documents/2024-04/pfas-npdwr_fact-sheet_cost-and-benefits_4.8.24.pdf" rel="noopener">US Environmental Protection Agency. PFAS National Primary Drinking Water Rule. Fact sheet: cost and benefits. April 2024.</a></li>
+<li><a href="https://www.epa.gov/system/files/documents/2024-04/pfas-npdwr_fact-sheet_monitoring_4.8.24.pdf" rel="noopener">US Environmental Protection Agency. PFAS National Primary Drinking Water Rule. Fact sheet: monitoring. April 2024.</a></li>
+<li><a href="https://www.epa.gov/sdwa/and-polyfluoroalkyl-substances-pfas" rel="noopener">US Environmental Protection Agency. Our current understanding of the human health and environmental risks of PFAS: PFAS in drinking water.</a></li>
+<li><a href="https://www.epa.gov/dwreginfo/information-about-public-water-systems" rel="noopener">US Environmental Protection Agency. Information about public water systems.</a></li>
+<li><a href="https://www.epa.gov/system/files/documents/2024-10/final_lcri_fact-sheet_general_public.pdf" rel="noopener">US Environmental Protection Agency. Lead and Copper Rule Improvements. Fact sheet for the general public. October 2024.</a></li>
+<li><a href="https://www.epa.gov/ground-water-and-drinking-water/lead-and-copper-rule-improvements" rel="noopener">US Environmental Protection Agency. Lead and Copper Rule Improvements.</a></li>
+<li><a href="https://www.epa.gov/dwucmr/fifth-unregulated-contaminant-monitoring-rule" rel="noopener">US Environmental Protection Agency. Fifth Unregulated Contaminant Monitoring Rule (UCMR 5): occurrence data files.</a></li>
+<li><a href="https://www.epa.gov/system/files/other-files/2023-08/ucmr5-occurrence-data.zip" rel="noopener">US Environmental Protection Agency. UCMR 5 occurrence data (ZIP archive of the text files used by the pipeline).</a></li>
+<li><a href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_zcta_national.zip" rel="noopener">US Census Bureau. 2024 ZCTA Gazetteer (postcode centres).</a></li>
+<li><a href="https://rbpc.rice.edu/sites/rbpc/files/2026-11/2027_RBPC_Eligibility_and_Rules_Summary-v8.pdf" rel="noopener">Rice Business Plan Competition. 2027 Eligibility and How to Apply document, version 8.</a></li>
+<li><a href="https://rbpc.rice.edu/compete/faqs" rel="noopener">Rice Business Plan Competition. Frequently asked questions.</a></li>
+<li><a href="https://rbpc.rice.edu/compete/important-dates" rel="noopener">Rice Business Plan Competition. Important dates.</a></li>
+<li><a href="https://rbpc.rice.edu/" rel="noopener">Rice Business Plan Competition. Home page.</a></li>
+<li><a href="https://www.120water.com/" rel="noopener">120Water. Company web site.</a></li>
+<li><a href="https://www.waterly.com/" rel="noopener">Waterly. Company web site.</a></li>
+<li><a href="https://blueconduit.com" rel="noopener">BlueConduit. Company web site.</a></li></ul>
+    </div>
+  </div>
 </footer>
+
+<script src="vendor/three.min.js" defer></script>
+<script src="scene.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

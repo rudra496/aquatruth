@@ -1,0 +1,63 @@
+{
+ "plant": {
+  "file": "plant.jpg",
+  "title": "File:Water Treatment Plant in Parkin, Arkansas.jpg",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "artist": "Brandonrush",
+  "source": "https://commons.wikimedia.org/wiki/File:Water_Treatment_Plant_in_Parkin,_Arkansas.jpg",
+  "sha256": "1599e3ce0ce943d412caa1030bd882ab2dd58b61513621074e270f2665805776",
+  "bytes": 606746
+ },
+ "plant2": {
+  "file": "plant2.jpg",
+  "title": "File:Ullrich Water Treatment Plant Intake Lake Austin 2020.jpg",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "artist": "Larry D. Moore",
+  "source": "https://commons.wikimedia.org/wiki/File:Ullrich_Water_Treatment_Plant_Intake_Lake_Austin_2020.jpg",
+  "sha256": "47b70b86522de956ba8627baaed6ea31d01c3dc199036ed93bd7566bad574614",
+  "bytes": 967410
+ },
+ "lab": {
+  "file": "lab.jpg",
+  "title": "File:EPA GULF BREEZE LABORATORY, CHEMISTRY LAB. THE CHEMIST IS TESTING WATER SAMPLES FOR PESTICIDES - NARA - 546277.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "artist": "William C. Shrout",
+  "source": "https://commons.wikimedia.org/wiki/File:EPA_GULF_BREEZE_LABORATORY,_CHEMISTRY_LAB._THE_CHEMIST_IS_TESTING_WATER_SAMPLES_FOR_PESTICIDES_-_NARA_-_546277.jpg",
+  "sha256": "c8f5896b671f0b31fe40f6002b2f01d2bd030816f7506974355397d5d6a79980",
+  "bytes": 462619,
+  "original": "the Commons file itself, 3000 x 2031, 885,598 bytes, sha256 d8430449b93c9fa966c5117e6fb3c1f2b53c524a18cd75a0dfb10ac8d6209428, taken 2026-12-25 and resized to 2400 px wide (quality 86)"
+ },
+ "lab2": {
+  "file": "lab2.jpg",
+  "title": "File:EPA GULF COAST WATER SUPPLY RESEARCH LABORATORY, DAUPHIN ISLAND. EPA PERSONNEL TAKE WATER SAMPLES FROM NEARBY WATERS... - NARA - 546307.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "artist": "William C. Shrout",
+  "source": "https://commons.wikimedia.org/wiki/File:EPA_GULF_COAST_WATER_SUPPLY_RESEARCH_LABORATORY,_DAUPHIN_ISLAND._EPA_PERSONNEL_TAKE_WATER_SAMPLES_FROM_NEARBY_WATERS..._-_NARA_-_546307.jpg",
+  "sha256": "bdef14ac22c3afe863e4fe388497e5d7b1189616204391b2715d13b385414f51",
+  "bytes": 698563
+ },
+ "river": {
+  "file": "river.jpg",
+  "title": "File:W Kerr Scott Reservoir and Dam aerial photo.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "artist": "Smith",
+  "source": "https://commons.wikimedia.org/wiki/File:W_Kerr_Scott_Reservoir_and_Dam_aerial_photo.jpg",
+  "sha256": "560fe7a68cf2607910d106d04417d01f28eae8ebf8cf64eea94b2d2f0b22d7b8",
+  "bytes": 308291
+ },
+ "tap": {
+  "file": "tap.jpg",
+  "title": "File:Woman filling a glass water bottle at a kitchen sink.jpg",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "artist": "Femivaco",
+  "source": "https://commons.wikimedia.org/wiki/File:Woman_filling_a_glass_water_bottle_at_a_kitchen_sink.jpg",
+  "sha256": "edc936978affe470430ea64f76059f4fcd07be4a00b8ea79c090a27cf413b2a4",
+  "bytes": 557138
+ }
+}

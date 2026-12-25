@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AquaTruth demo: look up any US water system in EPA's public data</title>
+<meta name="description" content="An interactive map of {{pipeline.n_pws:,}} US water systems in EPA's public data. Read a system's PFOA and PFOS results, see where the screening model ranks it, and step through the three documents AquaTruth produces from one record.">
+<link rel="canonical" href="https://rudrasarker.is-a.dev/aquatruth/demo.html">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04121f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3C11 10 6 15 6 21a10 10 0 0 0 20 0C26 15 21 10 16 3z' fill='%232cc4be'/%3E%3Cpath d='M10.5 22.5l3.5 3.5 7.5-8' fill='none' stroke='%2304121f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="application/json" id="facts">{{frag.factsjson}}</script>
+</head>
+<body class="demo-page">
+<a class="skip" href="#detail">Skip to the system details</a>
+<header class="nav scrolled" id="nav">
+  <a class="brand" href="index.html" aria-label="AquaTruth, back to the overview">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C11 10 6 15 6 21a10 10 0 0 0 20 0C26 15 21 10 16 3z" fill="currentColor"/><path d="M10.5 22.5l3.5 3.5 7.5-8" fill="none" stroke="#04121f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>AquaTruth <small style="font-family:var(--font-body);font-size:13px;opacity:.7;margin-left:8px">live demo</small></span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="index.html#product">The product</a>
+    <a href="index.html#evidence">The evidence</a>
+    <a href="index.html#team">Team</a>
+    <a class="nav-cta" href="index.html">Back to overview</a>
+  </nav>
+</header>
+
+<main class="demo-app">
+  <aside class="demo-col">
+    <div class="glass">
+      <h2>Find a water system</h2>
+      <p class="demo-note" id="counts">Loading the public record…</p>
+      <form class="demo-form" id="search" style="margin-top:12px">
+        <div class="field"><label for="q">Postcode or system name</label><input class="input" id="q" name="q" autocomplete="off" placeholder="77002, or part of a name" maxlength="60"></div>
+        <button class="button button-amber button-sm" type="submit" style="align-self:end">Search</button>
+      </form>
+      <div class="field" style="margin-top:10px">
+        <label for="state">State or territory</label>
+        <select class="input select" id="state"><option value="">All states</option></select>
+      </div>
+      <label class="check"><input type="checkbox" id="flaggedOnly"> Only systems with a sample above 4.0 ng/L</label>
+    </div>
+    <div class="glass">
+      <h3><span id="count">0</span> results</h3>
+      <ul class="results" id="results" aria-live="polite"></ul>
+    </div>
+  </aside>
+
+  <section class="map-stage" id="map" aria-label="Three-dimensional map of the water systems in EPA's public data">
+    <div class="map-title"><b>Every water system in EPA's public record</b><span id="mapped">Loading</span> of {{pipeline.n_pws:,}} systems placed on the map. Drag to turn it, scroll to zoom, click a point.</div>
+    <div class="tooltip" id="tip"></div>
+    <div class="map-hud">
+      <div class="map-legend">
+        <span><i style="background:#ff6f5e"></i>At least one PFOA or PFOS sample above 4.0 ng/L</span>
+        <span><i style="background:#2cc4be"></i>No sample above 4.0 ng/L</span>
+        <span>Height is the screening score. Alaska, Hawaii and the territories are drawn in insets.</span>
+      </div>
+      <div class="map-tools">
+        <button type="button" id="top">Highest-ranked flagged</button>
+        <button type="button" id="reset">Reset view</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="detail" id="detail" aria-label="System details">
+    <div class="glass" id="placeholder">
+      <h2>Pick a system</h2>
+      <p class="demo-note">Click a point on the map or choose from the list.</p>
+    </div>
+    <div class="glass">
+      <h2 id="name"></h2>
+      <p class="demo-note" id="sub"></p>
+      <div id="kv"></div>
+    </div>
+    <div id="score"></div>
+    <div id="record"></div>
+    <div class="glass">
+      <h3>Sampling record: PFOA and PFOS</h3>
+      <div id="samples"></div>
+    </div>
+    <div class="glass sim">
+      <h3>From one record, three documents</h3>
+      <p class="demo-note" style="margin:0">Step through what the software produces for this system.</p>
+      <div class="sim-steps" role="tablist" aria-label="Documents">
+        <button type="button" role="tab" aria-selected="true"><b>01</b>Monitoring credit file</button>
+        <button type="button" role="tab" aria-selected="false"><b>02</b>Compliance and treatment plan</button>
+        <button type="button" role="tab" aria-selected="false"><b>03</b>Funding application pack</button>
+      </div>
+      <div class="sim-progress"><span id="simBar" style="width:33%"></span></div>
+      <div id="doc"></div>
+      <button class="button button-amber button-sm" type="button" id="play" style="justify-self:start">Play all three</button>
+    </div>
+    <p class="demo-note">The monitoring record and the screening score are real and come from EPA's UCMR 5 occurrence data (pipeline run of {{pipeline.run_utc}}). A sample above 4.0 ng/L is a screening flag, not a compliance finding. Documents two and three show the planned contents; the generator is in development, with the first release targeted for January 2027. The score comes from the model fitted on all systems; its ranking quality was measured separately on {{pipeline.held_out_states}} held-out states (AUC {{pipeline.auc:.3f}}, top 50 at {{pipeline.precision_at_50:.0%}} against {{pipeline.test_base_rate:.2%}} overall).</p>
+  </section>
+</main>
+
+<script src="vendor/three.min.js" defer></script>
+<script src="scene.js" defer></script>
+<script src="demo.js" defer></script>
+</body>
+</html>
