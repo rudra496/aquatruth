@@ -144,9 +144,26 @@ html.no-motion .reveal { opacity: 1; transform: none; transition: none; }
 .hero .lead { color: #cfdae2; font-size: clamp(18px, 1.6vw, 21.5px); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 18px; }
 .hero-note { font-size: 15px; color: #9fb3c1; max-width: 60ch; }
-.hero-legend { position: absolute; right: var(--pad); bottom: 150px; z-index: 2; display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line-dark); border-radius: var(--r-sm); background: rgba(4, 18, 31, 0.55); backdrop-filter: blur(8px); font-size: 13.5px; color: #cfdae2; }
+/* The legend stands in a row of no height that carries the gap above the figure strip, and hangs from that
+   row's bottom edge, which is the strip's top edge. Anchored to the hero's bottom edge (150 px up) it sat on
+   the strip's last tile at every desktop width: found on the live page on 25 December 2026.
+   Its width is capped at what lies right of the text column (at most 660 px wide) less 24 px, so it cannot
+   reach into the copy however wide the copy's text sets. */
+.hero-legend-row { position: relative; height: 0; margin-top: clamp(34px, 5vw, 60px); display: flow-root; }
+.hero .stat-strip { margin-top: 0; }
+.hero-legend { position: absolute; right: 0; bottom: 18px; z-index: 2; display: grid; gap: 6px; max-width: calc(100% - 684px); padding: 14px 16px; border: 1px solid var(--line-dark); border-radius: var(--r-sm); background: rgba(4, 18, 31, 0.55); backdrop-filter: blur(8px); font-size: 13.5px; color: #cfdae2; }
 .hero-legend span { display: flex; align-items: center; gap: 9px; }
+/* the third line has no colour dot: as ordinary text it wraps like a sentence when the box is narrow (as a
+   row of flex items it broke into three ragged columns) */
+.hero-legend span:last-child { display: block; }
 .hero-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+/* Up to 1150 px wide there is too little room right of the copy for a hanging legend (the cap would leave it
+   340 px or less, measured on 25 December 2026): there it takes a row of its own above the strip instead,
+   and the strip moves down by the legend's height. */
+@media (max-width: 1150px) {
+  .hero-legend-row { height: auto; }
+  .hero-legend { position: static; width: max-content; max-width: 100%; margin: 0 0 18px auto; }
+}
 .stat-strip { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: clamp(34px, 5vw, 60px); background: var(--line-dark); border: 1px solid var(--line-dark); border-radius: var(--r); overflow: hidden; }
 .stat { background: rgba(7, 28, 46, 0.72); padding: 18px 20px; backdrop-filter: blur(6px); }
 .stat b { display: block; font-family: var(--font-head); font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); color: var(--white); line-height: 1.1; }
@@ -291,7 +308,7 @@ table.data { width: 100%; border-collapse: collapse; font-size: 15.5px; backgrou
 .road p { margin: 6px 0 0; font-size: 15.5px; color: var(--ink-soft); }
 
 /* ---------- people ---------- */
-.people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }   /* two founders since 25 December 2026 */
 .person { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease); }
 .person:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
 .person-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }

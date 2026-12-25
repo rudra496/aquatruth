@@ -26,12 +26,12 @@ animation; `?motion=1` forces the animated version.
 
 ## The film
 
-`video/aquatruth.mp4` is the pitch film, 1920 x 1080, 30 frames a second, 2 minutes 41 seconds, 33 MB, with
+`video/aquatruth.mp4` is the pitch film, 1920 x 1080, 30 frames a second, 2 minutes 43 seconds, 33.5 MB, with
 an Indian male voice (`en-IN-PrabhatNeural`) and an English captions track (`video/aquatruth.vtt`);
 `video/poster.jpg` is the still shown before it plays. It is built in the project folder by
 `scripts/build_video.py` (`tts`, `render`, `qc`, `web`) from `video/narration.json`, the deck's slides,
 one Wikimedia Commons photograph and two captures of this site; the last step encodes this lighter copy
-for the page (the full-quality master, 76 MB, stays in the project's `video/` folder).
+for the page (the full-quality master, 76.9 MB, stays in the project's `video/` folder).
 The page shows it in its own section, only once the file is in place, and asks the browser to fetch
 only the film's details until a visitor plays it (`preload="metadata"`).
 

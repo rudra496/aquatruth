@@ -54,17 +54,19 @@
       </div>
       <p class="hero-note reveal" style="--d:0.4s">Pre-revenue. The data pipeline and the screening model are built and tested on national data; the three documents are in development, with the first release targeted for January 2027.</p>
     </div>
+    <div class="hero-legend-row" aria-hidden="true">
+      <div class="hero-legend">
+        <span><i style="background:#2cc4be"></i>No sample above 4.0 ng/L on record</span>
+        <span><i style="background:#ff6f5e"></i>At least one sample above 4.0 ng/L</span>
+        <span>Height is the screening score. Every dot is one of <b class="num">{{pipeline.n_pws_geolocated:,}}</b> water systems in EPA's public data.</span>
+      </div>
+    </div>
     <div class="stat-strip reveal" style="--d:0.5s" aria-label="The rule in numbers, from the US Environmental Protection Agency">
       <div class="stat"><b class="num" data-count="{{epa.items.regulated_systems_monitoring.value}}">0</b><span>water systems must monitor under the rule</span></div>
       <div class="stat"><b class="num"><span data-count="{{epa.items.acting_systems_low.value}}">0</span> to <span data-count="{{epa.items.acting_systems_high.value}}">0</span></b><span>may have to act, serving {{d.people_m}} people</span></div>
       <div class="stat"><b>{{d.cost_bn}}</b><span>national cost each year, {{d.treatment_musd}} of it treatment</span></div>
-      <div class="stat"><b>$ {{epa.items.iija_pfas_bn.value}} billion</b><span>in federal funds attached to the problem</span></div>
+      <div class="stat"><b>${{epa.items.iija_pfas_bn.value}} billion</b><span>in federal funds attached to the problem</span></div>
     </div>
-  </div>
-  <div class="hero-legend" aria-hidden="true">
-    <span><i style="background:#2cc4be"></i>No sample above 4.0 ng/L on record</span>
-    <span><i style="background:#ff6f5e"></i>At least one sample above 4.0 ng/L</span>
-    <span>Height is the screening score. Every dot is one of <b class="num">{{pipeline.n_pws_geolocated:,}}</b> water systems in EPA's public data.</span>
   </div>
   <div class="scroll-cue" aria-hidden="true"></div>
 </section>
@@ -314,8 +316,8 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow reveal">Team</p>
-      <h2 class="reveal">Three student founders in two countries</h2>
-      <p class="reveal">The chief executive built the pipeline and the model. The chief financial officer is a graduate student in the United States, within reach of the utilities, consultancies and programmes the product serves.</p>
+      <h2 class="reveal">Two student founders who have already worked together</h2>
+      <p class="reveal">Rudra Sarker built the pipeline and the model, and leads the technology as chief executive and chief technology officer. Priom Sarkar is chief financial officer. The two wrote a research poster together, submitted to BUET in October 2026.</p>
     </div>
     <div class="people">{{frag.team}}
     </div>
